@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String         @id @default(cuid())
+  name              String
+  email             String         @unique
+  password          String
+  role              String         @default("USUARIO")
+  active            Boolean        @default(true)
+  firstAccess       Boolean        @default(true)
+  passwordChangedAt DateTime       @default(now())
+  createdAt         DateTime       @default(now())
+  chamadosAbertos   Chamado[]      @relation("Solicitante")
+  chamadosAtendidos Chamado[]      @relation("Tecnico")
+  historico         Historico[]
+  comentarios       Comentario[]
+  avaliacoes        Avaliacao[]
+  anexos            Anexo[]
+  loginAudits       LoginAudit[]
+  faqsCriadas       Faq[]
+}
+
+model Chamado {
+  id              String       @id @default(cuid())
+  protocolo       String       @unique
+  titulo          String
+  descricao       String
+  tipo            String
+  status          String       @default("ABERTO")
+  prioridade      String       @default("MEDIA")
+  unidade         String
+  setor           String
+  nomesolicitante String
+  emailContato    String?
+  observacao      String?
+  solicitanteId   String?
+  solicitante     User?        @relation("Solicitante", fields: [solicitanteId], references: [id])
+  tecnicoId       String?
+  tecnico         User?        @relation("Tecnico", fields: [tecnicoId], references: [id])
+  slaLimite       DateTime?
+  slaEstourado    Boolean      @default(false)
+  publico         Boolean      @default(false)
+  historico       Historico[]
+  comentarios     Comentario[]
+  anexos          Anexo[]
+  avaliacao       Avaliacao?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  resolvidoEm     DateTime?
+}
+
+model Historico {
+  id        String   @id @default(cuid())
+  chamadoId String
+  chamado   Chamado  @relation(fields: [chamadoId], references: [id], onDelete: Cascade)
+  autorId   String?
+  autor     User?    @relation(fields: [autorId], references: [id])
+  acao      String
+  detalhes  String?
+  createdAt DateTime @default(now())
+}
+
+model Comentario {
+  id        String   @id @default(cuid())
+  chamadoId String
+  chamado   Chamado  @relation(fields: [chamadoId], references: [id], onDelete: Cascade)
+  autorId   String?
+  autor     User?    @relation(fields: [autorId], references: [id])
+  autorNome String
+  texto     String
+  interno   Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Anexo {
+  id           String   @id @default(cuid())
+  chamadoId    String
+  chamado      Chamado  @relation(fields: [chamadoId], references: [id], onDelete: Cascade)
+  uploaderId   String?
+  uploader     User?    @relation(fields: [uploaderId], references: [id])
+  nomeOriginal String
+  nomeArquivo  String
+  mimeType     String
+  tamanho      Int
+  createdAt    DateTime @default(now())
+}
+
+model Avaliacao {
+  id        String   @id @default(cuid())
+  chamadoId String   @unique
+  chamado   Chamado  @relation(fields: [chamadoId], references: [id], onDelete: Cascade)
+  autorId   String?
+  autor     User?    @relation(fields: [autorId], references: [id])
+  nota      Int
+  comentario String?
+  createdAt DateTime @default(now())
+}
+
+model Faq {
+  id        String   @id @default(cuid())
+  pergunta  String
+  resposta  String
+  categoria String   @default("Geral")
+  ordem     Int      @default(0)
+  ativo     Boolean  @default(true)
+  autorId   String?
+  autor     User?    @relation(fields: [autorId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model LoginAudit {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  email     String
+  sucesso   Boolean
+  ip        String?
+  userAgent String?
+  motivo    String?
+  createdAt DateTime @default(now())
+}
