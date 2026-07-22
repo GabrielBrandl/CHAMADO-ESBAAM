@@ -9,11 +9,15 @@ type LogoProps = {
 };
 
 const LOGO_SRC = "/logo-uniesbam.png";
+const LOGO_LIGHT_SRC = "/logo-uniesbam-light.png";
 
 /**
  * Logo oficial UNIESBAM — usada em login, sidebar e páginas públicas.
+ * `white` = versão com subtítulo claro, sem fundo (para fundos verdes/escuros).
  */
 export function BrandLogo({ variant = "full", className }: LogoProps) {
+  const src = variant === "white" ? LOGO_LIGHT_SRC : LOGO_SRC;
+
   if (variant === "icon") {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -22,25 +26,16 @@ export function BrandLogo({ variant = "full", className }: LogoProps) {
         alt="UNIESBAM"
         width={40}
         height={40}
-        className={cn(
-          "h-10 w-10 rounded-lg bg-white object-contain p-1",
-          className
-        )}
+        className={cn("h-10 w-10 object-contain", className)}
       />
     );
   }
 
   return (
-    <div
-      className={cn(
-        "flex items-center justify-center",
-        variant === "white" && "rounded-md bg-white px-2 py-1.5",
-        className
-      )}
-    >
+    <div className={cn("flex items-center justify-center", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={LOGO_SRC}
+        src={src}
         alt="UNIESBAM — Centro Universitário ESBAM"
         width={280}
         height={80}
